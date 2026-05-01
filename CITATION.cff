@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the SSRN working paper."
+title: "SmartOps — LLM-Guided Data Analysis with Deterministic Safety Nets"
+authors:
+  - family-names: "Hsu"
+    given-names: "Weijin"
+    affiliation: "Virginia Polytechnic Institute and State University"
+    email: "weijin@vt.edu"
+preferred-citation:
+  type: article
+  title: "LLM-Guided Data Analysis with Deterministic Safety Nets: An Anti-Hallucination Framework for Supply Chain Decision Support"
+  authors:
+    - family-names: "Hsu"
+      given-names: "Weijin"
+      affiliation: "Virginia Polytechnic Institute and State University"
+  year: 2026
+  month: 4
+  doi: "10.2139/ssrn.6538460"
+  url: "https://ssrn.com/abstract=6538460"
+  publisher:
+    name: "SSRN"
