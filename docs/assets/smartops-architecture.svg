@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">SmartOps evidence-grounded analyst architecture</title>
+  <desc id="desc">Pipeline from raw data through tools, FactPackets, structured claims, deterministic compiler, and readiness gates.</desc>
+  <rect width="1200" height="520" fill="#0f172a"/>
+  <text x="60" y="58" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">SmartOps: Evidence-Grounded Analyst Agent</text>
+  <text x="60" y="92" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="17">Tools compute. LLMs judge. Compilers publish. Gates decide readiness.</text>
+  <defs>
+    <linearGradient id="box" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <g font-family="Inter, Arial, sans-serif">
+    <g transform="translate(60 150)">
+      <rect width="160" height="110" rx="16" fill="url(#box)" stroke="#334155"/>
+      <text x="80" y="43" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">Raw Data</text>
+      <text x="80" y="73" text-anchor="middle" fill="#cbd5e1" font-size="13">CSV / XLSX</text>
+      <text x="80" y="93" text-anchor="middle" fill="#cbd5e1" font-size="13">Business files</text>
+    </g>
+    <line x1="230" y1="205" x2="285" y2="205" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(300 150)">
+      <rect width="170" height="110" rx="16" fill="url(#box)" stroke="#334155"/>
+      <text x="85" y="38" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">Tools</text>
+      <text x="85" y="67" text-anchor="middle" fill="#cbd5e1" font-size="13">Profile, clean, KPI</text>
+      <text x="85" y="87" text-anchor="middle" fill="#cbd5e1" font-size="13">Forecast, anomaly</text>
+    </g>
+    <line x1="480" y1="205" x2="535" y2="205" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(550 150)">
+      <rect width="185" height="110" rx="16" fill="url(#box)" stroke="#334155"/>
+      <text x="92" y="38" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">FactPackets</text>
+      <text x="92" y="67" text-anchor="middle" fill="#cbd5e1" font-size="13">Value, unit, role</text>
+      <text x="92" y="87" text-anchor="middle" fill="#cbd5e1" font-size="13">Source, method</text>
+    </g>
+    <line x1="745" y1="205" x2="800" y2="205" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(815 150)">
+      <rect width="180" height="110" rx="16" fill="url(#box)" stroke="#334155"/>
+      <text x="90" y="38" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">Claims</text>
+      <text x="90" y="67" text-anchor="middle" fill="#cbd5e1" font-size="13">Specialists propose</text>
+      <text x="90" y="87" text-anchor="middle" fill="#cbd5e1" font-size="13">Reviewer objects</text>
+    </g>
+    <line x1="1005" y1="205" x2="1060" y2="205" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(1070 150)">
+      <rect width="70" height="110" rx="16" fill="#064e3b" stroke="#10b981"/>
+      <text x="35" y="48" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">Report</text>
+      <text x="35" y="73" text-anchor="middle" fill="#bbf7d0" font-size="12">Chart</text>
+      <text x="35" y="92" text-anchor="middle" fill="#bbf7d0" font-size="12">XLSX</text>
+    </g>
+    <g transform="translate(180 335)">
+      <rect width="840" height="105" rx="18" fill="#111827" stroke="#334155"/>
+      <text x="420" y="36" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="700">Readiness Gates</text>
+      <text x="420" y="68" text-anchor="middle" fill="#cbd5e1" font-size="15">Claim Validation -> Formal Contract -> Delivery Gate -> Customer Readiness Review</text>
+      <text x="420" y="91" text-anchor="middle" fill="#94a3b8" font-size="13">Task done is not the same as report ready.</text>
+    </g>
+  </g>
+</svg>
