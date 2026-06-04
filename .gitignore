@@ -22,6 +22,9 @@ build/
 .env
 .env.local
 .env.*.local
+*.pem
+*.key
+secrets.*
 
 # IDE
 .vscode/
@@ -36,4 +39,9 @@ Thumbs.db
 # Project
 artifacts/
 data/private/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+docs/diagnostics/
+task_traces/
 *.sqlite3

@@ -1,179 +1,173 @@
-# SmartOps — LLM-Guided Data Analysis with Deterministic Safety Nets
+# SmartOps
 
-An anti-hallucination framework for LLM-driven supply chain analytics. Public showcase of the architecture described in the SSRN working paper.
+Evidence-grounded AI analyst architecture for business data analysis.
 
-> **Hsu, Weijin (April 2026).** *LLM-Guided Data Analysis with Deterministic Safety Nets: An Anti-Hallucination Framework for Supply Chain Decision Support.* SSRN Working Paper.
-> DOI: [10.2139/ssrn.6538460](https://doi.org/10.2139/ssrn.6538460) · [Read on SSRN](https://ssrn.com/abstract=6538460) · 14 pages, 17 references.
+SmartOps is a public showcase for a private research and engineering project:
+an AI digital worker that analyzes business datasets without letting free-form
+LLM prose become the authority for numbers.
 
----
+The core idea is simple:
 
-## What this is
+> Tools compute. LLMs judge. Reports cite verified facts.
 
-Large Language Models are increasingly used as autonomous data analysts. They are unreliable for business-critical decisions because they fabricate numbers — a failure mode I call **numerical hallucination**. A misread "Gross Sales" column versus "Net Sales" in a margin calculation can produce a 6.17 percentage-point error that cascades through every downstream conclusion.
+This repository summarizes the architecture described in the SSRN working paper:
 
-SmartOps is a hybrid architecture that uses LLMs for **schema understanding** and **natural-language generation**, while routing every numerical computation through **deterministic code paths**. The premise is simple: **LLMs should understand, not compute**.
+> Hsu, Weijin (April 2026). *LLM-Guided Data Analysis with Deterministic Safety
+> Nets: An Anti-Hallucination Framework for Supply Chain Decision Support.*
+> SSRN Working Paper. DOI: [10.2139/ssrn.6538460](https://doi.org/10.2139/ssrn.6538460)
 
-This repository is a public showcase of the architecture documented in the SSRN paper. The full production implementation lives in a private repository; source code, evaluation specifications, and supplementary experimental artifacts are available from the author upon reasonable request, per the paper's reproducibility statement.
+The full implementation is private. This public repository is intentionally
+sanitized: it contains the architecture, demo narrative, evaluation summary,
+and reproducibility boundaries, but not customer data, provider credentials,
+internal diagnostics, or proprietary runtime code.
 
----
+## Status
 
-## Four-layer anti-hallucination architecture
+Current private implementation status:
 
-```
-┌─────────────────────────────────────────────────────┐
-│  Layer 1 — Multi-Strategy Column Role Detection     │
-│  Company Rules > User Corrections > LLM Auto-Detect │
-│  + deterministic safety nets (dtype, priority, %)   │
-└──────────────────────┬──────────────────────────────┘
-                       │ column roles
-┌──────────────────────▼──────────────────────────────┐
-│  Layer 2 — Sandboxed LLM Code Execution             │
-│  LLM generates pandas → pre-/post-execution checks  │
-│  Deterministic fallback if code fails               │
-└──────────────────────┬──────────────────────────────┘
-                       │ raw metrics
-┌──────────────────────▼──────────────────────────────┐
-│  Layer 3 — Metric Contract & Quarantine             │
-│  Block date-sums, ID-sums, NaN/inf                  │
-│  Priority ranking · role-based briefing             │
-└──────────────────────┬──────────────────────────────┘
-                       │ validated metrics
-┌──────────────────────▼──────────────────────────────┐
-│  Layer 4 — FACT-Based Synthesis                     │
-│  3 specialists (parallel) → reviewer → synthesizer  │
-│  All numbers pre-computed; LLM rephrases only       │
-└──────────────────────┬──────────────────────────────┘
-                       │
-                       ▼
-              Verified analytical report
+```text
+v2.0 - formal-report authority slice
 ```
 
-### Layer 1 — Column Role Detection
-Identifies revenue, cost, quantity, and time columns through a 3-tier priority system: persistent company rules override per-session user corrections, which override LLM auto-detection. Deterministic safety nets prevent string-typed columns from being assigned numeric roles, enforce priority resolution (`net revenue > plain revenue > gross revenue`), and exclude columns with under 30% numeric density.
+This means the tested formal-report path is structured and evidence-governed:
 
-### Layer 2 — Sandboxed Code Execution
-The LLM generates pandas computation code. The sandbox auto-strips `import` statements, rejects file I/O and network calls, and auto-coerces string columns with greater than 30% numeric content to float. Deterministic pre-processing handles Excel serial dates, whitespace, and data-domain detection. Post-execution sanity checks reject results outside plausible bounds (revenue must be positive; margin must lie in [-100%, 100%]; gross margin must not equal revenue). If LLM code fails, a deterministic calculator computes standard KPIs from identified column roles.
+- tools produce artifacts and facts,
+- facts are normalized into FactPackets,
+- specialists propose StructuredClaims,
+- the Reviewer emits structured objections,
+- Lead Analyst ranks and prioritizes rather than writing authoritative numbers,
+- a deterministic compiler renders the customer-facing report,
+- Claim Validation, Delivery Gate, and Customer Readiness Review block unsafe output.
 
-### Layer 3 — Metric Contract & Quarantine
-Every computed metric receives a canonical ID (`total_revenue`, `margin_pct:Furniture`) with source-column attribution. Quarantine rules use deterministic pattern matching to block aggregations of date columns (`date`, `ship_date`, `order_date`), ID columns (`_id`, `postal`, `order_id`), and invalid values (NaN, infinity). A safelist exempts legitimate date math (`lead_time`, `cycle_time`, `days_of_supply`). In testing, quarantine removed 15-30% of raw metrics per dataset, all of which were demonstrably meaningless.
+This does **not** mean the whole product is production-ready or fully native v2.
+Legacy tool emitters still exist in the private implementation and are isolated
+behind FactPacket normalization and fail-closed gates.
 
-### Layer 4 — FACT-Based Synthesis
-A deterministic function pre-computes factual statements from validated metrics, each prefixed with `[FACT]`. The LLM synthesis prompt enforces: *"Your insight MUST use numbers from `[FACT]` lines. Do NOT round differently, substitute values, or guess numbers. If no `[FACT]` is provided, write a generic structural observation — do NOT invent numbers."* A multi-agent stage runs three specialist agents (Financial, Operations, Risk) in parallel, each receiving only role-relevant facts (~300-2,000 tokens vs 3,500+ in a naive single-prompt approach). A Reviewer cross-checks specialist outputs against the metric contract before a Synthesizer produces the final report.
+## Why This Matters
 
----
+LLMs are useful at understanding messy schemas and writing explanations, but
+they are unreliable at business arithmetic. Common failure modes include:
 
-## Evaluation
+- calling revenue "margin" or "profit",
+- treating an aggregate row as a single transaction,
+- describing a delta as a current level,
+- summing dates, IDs, or category codes,
+- inventing benchmarks or causal explanations,
+- citing correct numbers with the wrong business meaning.
 
-### Datasets
-Ten datasets across four business domains, English and Traditional Chinese column-name conventions:
+SmartOps is designed to make those failures visible and blockable.
 
-| # | Dataset | Source | Rows | Cols | Domain |
-|---|---|---|---|---|---|
-| 1 | eval_golden (6-sheet) | Synthetic | 353 | 12 | Sales+BOM+Inventory |
-| 2 | eval_golden (std) | Synthetic | 353 | 12 | Sales |
-| 3 | Financial Sample | Microsoft | 700 | 16 | Sales |
-| 4 | Sales Records | eforexcel | 100 | 14 | Sales |
-| 5 | Superstore | Tableau | 9,994 | 21 | Retail Sales |
-| 6 | SC Analytics | GitHub | 35,000 | 18 | Supply Chain |
-| 7 | DataCo Supply Chain | Kaggle | 5,000 | 53 | Supply Chain |
-| 8 | USAID Procurement | USAID | 5,000 | 33 | Procurement |
-| 9 | EMS/ODM Sample | Synthetic | ~500 | var. | Manufacturing (ZH) |
-| 10 | Chinese Income Stmt | GitHub | 45 | 17 | Financial Stmt (ZH) |
+## Architecture
 
-### KPI computation accuracy (vs hand calculation)
-- **Exact match on 8 of 10** datasets.
-- DataCo (53 columns): residual error of **0.01 percentage points**, attributable to floating-point precision in the two-step column-detection path.
-- USAID and EMS/ODM correctly identified as non-sales domains and analyzed with domain-appropriate KPIs.
-- Chinese Income Statement correctly rejected as an unsupported transposed format, with an explanation generated in the user's language.
+![SmartOps architecture](docs/assets/smartops-architecture.svg)
 
-### Synthesis quality across system versions
-
-```
-Score
- 9 │                                          * v16 (8.7)
-   │       * v4    * v5 (8.4)        * v15
- 8 │   * v3                  * v13
-   │ * v2              * v10 * v12
- 7 │ * v1
-   │            * v8
- 6 │            * v7
-   │      * v9
- 5 │
-   │             * v14 (crash)
- 3 │
-   └────────────────────────────────────────> Time
+```text
+Raw data
+-> typed tool execution
+-> artifacts and FactPackets
+-> StructuredClaims / DecisionBriefIR
+-> deterministic report compiler
+-> Claim Validation / Delivery Gate
+-> Customer Readiness Review
+-> manager-readable report, workbook, chart, or diagnostic output
 ```
 
-Synthesis quality rose from **6.0/10** (naive LLM-computes-everything baseline) to **8.7/10** (final hybrid architecture) across **16 system versions and 33 documented experiments**, including **3 failed architectures reported as negative results** (`[[Reference]]` placeholders, JSON enum constraints, micro-call synthesis).
+The product boundary is:
 
-### Ablation study — every layer matters
+- **Tools may compute:** profiling, cleaning, joins, aggregates, forecasting,
+  anomaly detection, charts, and raw-data recompute.
+- **LLMs may judge:** interpret evidence, prioritize findings, propose caveats,
+  and write qualitative recommendations.
+- **LLMs must not compute:** KPIs, variances, percentages, forecasts, or
+  unsupported causal claims in prose.
 
-| Layer removed | Datasets affected | Typical error |
-|---|---|---|
-| Column priority (L1) | 3 of 10 | Revenue off by 7.7%-99.97% |
-| Sandbox pre-proc (L2) | 2 of 10 | Lead time = 0.00; dtype errors |
-| Metric quarantine (L3) | All 10 | 15-30% metrics meaningless |
-| FACT synthesis (L4) | All 10 | Fabricated benchmarks, wrong claims |
+## What A Demo Shows
 
-### End-to-end pipeline performance
-On the `eval_golden` dataset (353 rows, 7 tools chained: cleaning, forecast, BOM explosion, anomaly detection, KPI computation, supply plan, risk scoring):
-- Wall-clock time: **41.7 seconds**
-- LLM calls: **8-11**
-- Deterministic overhead: **<1 second**
-- Artifacts produced: **7** (one per tool)
+A controlled demo should show the analyst workflow, not claim full autonomy:
 
-The pipeline is dominated by LLM API latency. Deterministic steps add less than one second total.
+1. Upload or select a business dataset.
+2. The agent selects tools and computes evidence.
+3. Specialists read the same evidence dossier and propose structured claims.
+4. Reviewer objections are resolved or quarantined.
+5. The formal report is compiled from approved facts.
+6. Unsupported conclusions are separated from supported findings.
+7. Gate status and readiness status remain visible.
 
----
+See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
-## Three principles
+## Current Demonstration Slice
 
-The empirical work supports three transferable principles for hybrid LLM systems:
+The strongest current private evidence is a scoped formal-report slice:
 
-1. **LLMs should understand, not compute.** Column role detection and domain classification leverage LLM strengths; KPI arithmetic must be deterministic.
-2. **Constrain the input, not the output.** Limiting the information available to each LLM call (300-2,000 tokens of validated facts) is more effective than imposing output-format constraints. Three failed experiments (v7-v9) demonstrate that output-format constraints regressed quality below the simpler v5 architecture.
-3. **Every free-text channel leaks fabricated numbers.** If an LLM has a string field where it can write prose, it will eventually embed fabricated statistics. The only reliable defense is pre-computing all numbers and restricting the LLM to rephrasing.
+- Kimi + DeepSeek provider-pure E2E on three datasets.
+- Deterministic report authority rather than raw LLM Markdown authority.
+- Claim Validation, Delivery Gate, and Customer Readiness Review all participate.
+- Raw-data spot recompute was used for displayed critical metrics.
+- Diagnostics are persisted privately for replay and audit.
 
----
+This supports a **competition demo** or **technical walkthrough**. It should not
+be described as a fully customer-ready production system.
 
-## Tech stack
+## Example Domains
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 19, Vite 7, Tailwind CSS, Recharts |
-| Backend | FastAPI, Python 3.11, Pydantic, async/await |
-| Persistence | SQLite (local) or PostgreSQL via Supabase (cloud), single-env-var switch |
-| LLM providers | DeepSeek, Kimi K2, OpenAI, Google Gemini, Anthropic Claude (via single abstraction) |
-| Forecasting | LightGBM, XGBoost, Prophet, ETS (statsmodels), Chronos foundation model |
-| Patterns | Agentic orchestration · Tool-use / function calling · Multi-agent specialist + reviewer + synthesizer · Eval-driven development with golden datasets |
+The private implementation has been exercised on:
 
----
+- sales and profitability diagnostics,
+- EMS / ODM manufacturing operations,
+- procurement and supplier performance,
+- inventory and demand planning,
+- forecast readiness and chart-ready artifacts.
 
-## Limitations (acknowledged in the paper)
+The initial product wedge is supply-chain operations for manufacturing,
+including EMS / ODM companies.
 
-1. **LLM dependency for column detection.** Novel data formats with entirely non-standard column names would require user intervention.
-2. **Evaluation scale.** Ten datasets, while spanning diverse domains, are insufficient for statistical significance claims.
-3. **Language coverage.** Column detection relies on English and Chinese keyword sets. Other languages would require additional synonym dictionaries.
-4. **Synthesis quality ceiling.** The 8.7/10 score indicates room for improvement, particularly in causal reasoning.
-5. **Evaluation methodology.** Quality scores are based on structured self-evaluation rather than blinded multi-rater human evaluation. Future work should incorporate independent raters.
+## Repository Contents
 
----
+```text
+README.md                         public positioning
+CITATION.cff                      citation metadata
+LICENSE                           MIT license for this showcase content
+SECURITY.md                       public repo safety policy
+docs/ARCHITECTURE.md              architecture overview
+docs/DEMO_SCRIPT.md               suggested competition/demo narrative
+docs/EVALUATION_SUMMARY.md        scoped evidence and caveats
+docs/REPRODUCIBILITY.md           what is public vs private
+docs/assets/smartops-architecture.svg
+```
 
-## Repository scope
+## What Is Not Included
 
-This is a **public showcase**. It mirrors the architecture documented in the paper but does not include:
+This public showcase does not include:
 
-- Production data-cleaning pipelines tuned for specific customer schemas
-- Customer datasets, internal benchmarks, or proprietary metric definitions
-- The broader product surface built around the core architecture (manager workspace, task queue, general-purpose agentic interface)
+- private production source code,
+- provider API keys or routing configuration,
+- customer or proprietary datasets,
+- local task databases,
+- internal Codex / Claude diagnostics,
+- prompt traces or long-running repair logs,
+- full replay fixtures,
+- private competition strategy.
 
-Per the paper's reproducibility statement, source code, evaluation specifications, and supplementary experimental artifacts are available **upon reasonable request**.
+Those materials stay in the private development repository.
 
----
+## Reproducibility Boundary
+
+The paper and this repository document the method and system boundary. The
+private implementation, evaluation specifications, and supplementary artifacts
+may be shared selectively upon reasonable request when appropriate.
+
+For details, see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Demo script](docs/DEMO_SCRIPT.md)
+- [Evaluation summary](docs/EVALUATION_SUMMARY.md)
+- [Reproducibility boundary](docs/REPRODUCIBILITY.md)
 
 ## Citation
 
-If you reference this work, please cite the SSRN paper:
+If you reference this work, cite the SSRN paper:
 
 ```bibtex
 @misc{hsu2026llmguided,
@@ -188,17 +182,7 @@ If you reference this work, please cite the SSRN paper:
 }
 ```
 
----
-
-## Author
-
-**Weijin Hsu**
-Department of Business Information Technology
-Virginia Polytechnic Institute and State University
-weijin@vt.edu
-
----
-
 ## License
 
-The code in this showcase repository is released under the **MIT License**. The accompanying SSRN working paper retains its own copyright as posted.
+The content in this showcase repository is released under the MIT License.
+The SSRN working paper retains its own copyright as posted.
